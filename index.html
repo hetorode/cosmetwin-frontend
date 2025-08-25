@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CosmeTwin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+    <div class="max-w-2xl mx-auto p-6">
+        <h1 class="text-3xl font-bold mb-6 text-center text-purple-700">🔍 CosmeTwin</h1>
+
+        <div class="flex gap-2 mb-6">
+            <input type="text" id="searchInput" placeholder="Nom du produit..." 
+                class="flex-1 px-4 py-2 border border-gray-300 rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <button onclick="search()" 
+                class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition">Rechercher</button>
+        </div>
+
+        <div id="results" class="space-y-4"></div>
+        <div id="comparison" class="mt-10 space-y-4"></div>
+    </div>
+
+    <script>
+        const API_URL = "https://cosmetwin-backend.onrender.com";
+
+        function search() {
+            const term = document.getElementById("searchInput").value;
+            fetch(`${API_URL}/search?q=${encodeURIComponent(term)}`)
+                .then(res => res.json())
+                .then(data => {
+                    const resultsDiv = document.getElementById("results");
+                    resultsDiv.innerHTML = "<h2 class='text-xl font-semibold text-purple-600'>Résultats :</h2>";
+                    if (data.length === 0) {
+                        resultsDiv.innerHTML += "<p class='text-gray-600'>Aucun résultat trouvé.</p>";
+                    } else {
+                        data.forEach(prod => {
+                            const btn = `<button onclick="compare(${prod.id})" class='ml-2 px-3 py-1 bg-purple-500 text-white rounded hover:bg-purple-600'>Comparer</button>`;
+                            resultsDiv.innerHTML += `<div class='p-4 bg-white rounded shadow'><p class='font-bold'>${prod.name}</p><p class='text-sm text-gray-500'>${prod.brand}</p>${btn}</div>`;
+                        });
+                    }
+                });
+        }
+
+        function compare(id) {
+            fetch(`${API_URL}/similar/${id}`)
+                .then(res => res.json())
+                .then(data => {
+                    const compDiv = document.getElementById("comparison");
+                    compDiv.innerHTML = "<h2 class='text-xl font-semibold text-purple-600'>Produits similaires :</h2>";
+                    if (data.length === 0) {
+                        compDiv.innerHTML += "<p class='text-gray-600'>Aucun produit similaire trouvé.</p>";
+                    } else {
+                        data.forEach(prod => {
+                            compDiv.innerHTML += `<div class='p-4 bg-white rounded shadow'><p class='font-bold'>${prod.name}</p><p class='text-sm text-gray-500'>${prod.brand}</p><p class='mt-2 text-sm'><strong>Ingrédients :</strong><br>${prod.ingredients_text}</p></div>`;
+                        });
+                    }
+                });
+        }
+    </script>
+</body>
+</html>
